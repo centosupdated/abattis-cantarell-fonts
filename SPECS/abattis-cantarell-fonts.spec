@@ -7,7 +7,7 @@
 %global archivename2 Cantarell-Regular
 
 Name: %{fontname}-fonts
-Version: 0.0.12
+Version: 0.0.16
 Release: 3%{?dist}
 Summary: Cantarell, a Humanist sans-serif font family
 
@@ -15,10 +15,13 @@ Group: User Interface/X
 License: OFL
 URL: http://abattis.org/cantarell/
 Source0: http://download.gnome.org/sources/%{actualname}-fonts/0.0/%{actualname}-fonts-%{version}.tar.xz
+Source1: %{fontname}.metainfo.xml
+# Backported upstream patch
+Patch0: 0001-fix-stale-hhint-on-r.patch
 
 BuildArch: noarch
 BuildRequires: fontpackages-devel
-BuildRequires: fontforge
+BuildRequires: git
 Requires: fontpackages-filesystem
 
 %description
@@ -26,18 +29,15 @@ Cantarell is a set of fonts designed by Dave Crossland.
 It is a sans-serif humanist typeface family.
 
 %prep
-%setup -q -n %{actualname}-fonts-%{version}
+%autosetup -n %{actualname}-fonts-%{version} -S git
 
 %build
 %configure
 make %{?_smp_mflags}
-ls -l ./src/
-fontforge -lang=ff -c 'Open($1); Generate($2);' src/%{archivename1}.sfd %{archivename1}.otf
-fontforge -lang=ff -c 'Open($1); Generate($2);' src/%{archivename2}.sfd %{archivename2}.otf
 
 %install
 install -m 0755 -d %{buildroot}%{_fontdir}
-install -m 0644 -p *.otf %{buildroot}%{_fontdir}
+install -m 0644 -p otf/*.otf %{buildroot}%{_fontdir}
 install -m 0755 -d %{buildroot}%{_fontconfig_templatedir} \
                    %{buildroot}%{_fontconfig_confdir}
 install -m 0644 -p fontconfig/%{fontconf} \
@@ -45,10 +45,28 @@ install -m 0644 -p fontconfig/%{fontconf} \
 ln -s %{_fontconfig_templatedir}/%{fontconf} \
       %{buildroot}%{_fontconfig_confdir}/%{fontconf}
 
+# Add AppStream metadata
+install -Dm 0644 -p %{SOURCE1} \
+       %{buildroot}%{_datadir}/appdata/%{fontname}.metainfo.xml
+
 %_font_pkg -f %{fontconf} *.otf
 %doc COPYING NEWS README
+%{_datadir}/appdata/%{fontname}.metainfo.xml
 
 %changelog
+* Fri Sep 11 2015 Kalev Lember <klember@redhat.com> - 0.0.16-3
+- Avoid regenerating upstream shipped font files
+- Resolves: #1254893
+
+* Tue Sep 08 2015 Kalev Lember <klember@redhat.com> - 0.0.16-2
+- Fix 'r' hinting
+- Resolves: #1254893
+
+* Thu May 14 2015 Matthias Clasen <mclasen@redhat.com> - 0.0.16-1
+- Added metainfo for gnome-software.
+- Update to 0.0.16
+Resolves: #1174542
+
 * Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.0.12-3
 - Mass rebuild 2013-12-27
 
