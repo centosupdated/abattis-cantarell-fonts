@@ -7,21 +7,18 @@
 %global archivename2 Cantarell-Regular
 
 Name: %{fontname}-fonts
-Version: 0.0.16
-Release: 3%{?dist}
+Version: 0.0.25
+Release: 1%{?dist}
 Summary: Cantarell, a Humanist sans-serif font family
 
 Group: User Interface/X
 License: OFL
-URL: http://abattis.org/cantarell/
+URL: https://git.gnome.org/browse/cantarell-fonts/
 Source0: http://download.gnome.org/sources/%{actualname}-fonts/0.0/%{actualname}-fonts-%{version}.tar.xz
 Source1: %{fontname}.metainfo.xml
-# Backported upstream patch
-Patch0: 0001-fix-stale-hhint-on-r.patch
 
 BuildArch: noarch
 BuildRequires: fontpackages-devel
-BuildRequires: git
 Requires: fontpackages-filesystem
 
 %description
@@ -29,7 +26,7 @@ Cantarell is a set of fonts designed by Dave Crossland.
 It is a sans-serif humanist typeface family.
 
 %prep
-%autosetup -n %{actualname}-fonts-%{version} -S git
+%autosetup -n %{actualname}-fonts-%{version}
 
 %build
 %configure
@@ -50,10 +47,15 @@ install -Dm 0644 -p %{SOURCE1} \
        %{buildroot}%{_datadir}/appdata/%{fontname}.metainfo.xml
 
 %_font_pkg -f %{fontconf} *.otf
-%doc COPYING NEWS README
+%license COPYING
+%doc NEWS README
 %{_datadir}/appdata/%{fontname}.metainfo.xml
 
 %changelog
+* Fri Aug 19 2016 Kalev Lember <klember@redhat.com> - 0.0.25-1
+- Update to 0.0.25
+- Resolves: #1386753
+
 * Fri Sep 11 2015 Kalev Lember <klember@redhat.com> - 0.0.16-3
 - Avoid regenerating upstream shipped font files
 - Resolves: #1254893
